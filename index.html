@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Impostor Game</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin: 30px;
+}
+input {
+    display: block;
+    margin: 5px auto;
+    padding: 5px;
+}
+button {
+    padding: 10px 20px;
+    margin: 10px;
+}
+</style>
+</head>
+<body>
+
+<h1>Impostor</h1>
+
+<div id="setup">
+    <h3>Wpisz 12 graczy</h3>
+    <div id="players"></div>
+    <input id="word" placeholder="Hasło">
+    <button onclick="startGame()">Losuj role</button>
+</div>
+
+<div id="game"></div>
+
+<script>
+const playersDiv = document.getElementById("players");
+
+for(let i=1;i<=12;i++){
+    playersDiv.innerHTML +=
+    `<input id="p${i}" placeholder="Gracz ${i}">`;
+}
+
+let roles = {};
+
+function startGame(){
+    const names = [];
+
+    for(let i=1;i<=12;i++){
+        const name = document.getElementById(`p${i}`).value;
+        if(name) names.push(name);
+    }
+
+    if(names.length !== 12){
+        alert("Podaj 12 graczy!");
+        return;
+    }
+
+    const word = document.getElementById("word").value;
+    if(!word){
+        alert("Podaj hasło!");
+        return;
+    }
+
+    const shuffled = [...names].sort(() => Math.random()-0.5);
+
+    const impostors = shuffled.slice(0,2);
+
+    names.forEach(name=>{
+        roles[name] = impostors.includes(name)
+            ? "IMPOSTOR"
+            : word;
+    });
+
+    document.getElementById("setup").style.display = "none";
+
+    let html = "<h2>Odkryj swoją rolę</h2>";
+
+    names.forEach(name=>{
+        html += `
+        <button onclick="showRole('${name}')">
+            ${name}
+        </button><br><br>`;
+    });
+
+    document.getElementById("game").innerHTML = html;
+}
+
+function showRole(name){
+    alert(`${name}: ${roles[name]}`);
+}
+</script>
+
+</body>
+</html>
